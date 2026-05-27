@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"log"
 
 	"go_final_project/pkg/db"
 )
@@ -43,25 +44,26 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
-		writeJson(w, map[string]string{"error": "некорректный формат JSON"})
+		writeJson(w, map[string]string{"error": "некорректный формат JSON"}, http.StatusBadRequest)
 		return
 	}
 
 	if strings.TrimSpace(task.Title) == "" {
-		writeJson(w, map[string]string{"error": "не указан заголовок задачи"})
+		writeJson(w, map[string]string{"error": "не указан заголовок задачи"}, http.StatusBadRequest)
 		return
 	}
 
 	if err := checkDate(&task); err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeJson(w, map[string]string{"error": err.Error()}, http.StatusBadRequest)
 		return
 	}
 
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		log.Printf("ошибка добавления задачи в БД: %v", err)
+		writeJson(w, map[string]string{"error": "Внутренняя ошибка"}, http.StatusInternalServerError)
 		return
 	}
 
-	writeJson(w, map[string]int64{"id": id})
+	writeJson(w, map[string]int64{"id": id}, http.StatusOK)
 }

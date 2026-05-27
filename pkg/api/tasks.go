@@ -23,7 +23,7 @@ type TasksResp struct {
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	tasks, err := db.Tasks(50)
 	if err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeJson(w, map[string]string{"error": err.Error()}, http.StatusInternalServerError)
 		return
 	}
 	out := make([]taskJSON, 0, len(tasks))
@@ -36,5 +36,5 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 			Repeat:  t.Repeat,
 		})
 	}
-	writeJson(w, TasksResp{Tasks: out})
+	writeJson(w, TasksResp{Tasks: out}, http.StatusOK)
 }

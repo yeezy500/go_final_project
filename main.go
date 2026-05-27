@@ -14,8 +14,15 @@ func main() {
 	if err := db.Init("scheduler.db"); err != nil {
 		logger.Fatal(err)
 	}
+
+	defer func() {
+		if err := db.Close(); err != nil {
+			logger.Println("Ошибка закрытия БД", err)
+		}
+	}()
 	// запуск сервера
 	if err := server.Run(logger); err != nil {
-		logger.Fatal(err)
+		logger.Println("Критическая ошибка сервера", err)
+		return
 	}
 }
